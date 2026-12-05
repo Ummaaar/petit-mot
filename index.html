@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6d9d3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Un petit mot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tendre, léger, un peu taquin — jamais sirupeux
+   IDEA: un petit mot plié glissé dans une poche
+   PICTURE: la carte-mot elle-même, qui se déplie au tirage
+   COLOUR and TYPE: rose poudré plein écran, encre bordeaux, accent rouge tomate ; Caveat manuscrit + DM Sans
+   LAYOUT: une colonne centrée, carte au milieu, compteur en cœurs, bouton en bas */
+:root{color-scheme:light dark;--bg:light-dark(#f6d9d3,#2a0f1b);--ink:light-dark(#5a1530,#f8dfe4);--soft:light-dark(#8c4a5e,#cf9aa8);--card:light-dark(#fffaf7,#3d1828);--line:light-dark(#efc9c1,#5a2a3c);--acc:#e8453c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{min-height:100dvh;max-width:460px;margin:0 auto;padding:28px 20px 24px;display:flex;flex-direction:column;gap:22px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+h1{font:700 40px/1.05 "Caveat",cursive;margin:0;text-wrap:balance}
+.date{font-size:13px;color:var(--soft);margin-top:4px}
+.hearts{display:flex;gap:5px;flex:none;padding-bottom:6px}
+.hearts svg{width:20px;height:20px;transition:transform .3s}
+.hearts .on path{fill:var(--acc);stroke:var(--acc)}
+.hearts .off path{fill:none;stroke:var(--soft);opacity:.55}
+</style>
+<div class="app">
+<header>
+  <div><h1>Un petit mot pour toi</h1><div class="date" id="date"></div></div>
+  <div class="hearts" id="hearts" aria-label="Petits mots restants aujourd'hui"></div>
+</header>
+
+<style>
+.stage{flex:1;display:grid;place-items:center;min-height:330px;perspective:900px}
+.note{position:relative;width:100%;min-height:300px;background:var(--card);border-radius:6px;padding:34px 26px 26px;
+  box-shadow:0 1px 0 var(--line),0 18px 40px -18px rgba(90,21,48,.45);
+  background-image:repeating-linear-gradient(transparent 0 37px,var(--line) 37px 38px);background-position:0 70px;
+  display:flex;flex-direction:column;justify-content:center;transform-origin:50% 0}
+.note::before{content:"";position:absolute;top:-10px;left:50%;width:90px;height:22px;transform:translateX(-50%) rotate(-2deg);
+  background:color-mix(in srgb,var(--acc) 35%,transparent);border-radius:2px}
+.msg{font:500 clamp(27px,7.2vw,32px)/1.2 "Caveat",cursive;margin:0;text-wrap:pretty}
+.sig{font:700 24px/1 "Caveat",cursive;color:var(--acc);text-align:right;margin-top:18px}
+.idle .msg{color:var(--soft)}
+.open{animation:unfold .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes unfold{0%{transform:rotateX(-80deg) scale(.92);opacity:0}100%{transform:none;opacity:1}}
+</style>
+<main class="stage">
+  <article class="note idle" id="note">
+    <p class="msg" id="msg">Il y a un petit mot qui t'attend. Appuie quand tu veux.</p>
+    <div class="sig" id="sig">— Omar</div>
+  </article>
+</main>
+
+<style>
+.actions{display:flex;flex-direction:column;gap:10px}
+.btn{appearance:none;border:0;border-radius:999px;min-height:56px;padding:0 24px;font:700 17px "DM Sans",sans-serif;
+  background:var(--ink);color:var(--bg);cursor:pointer;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn[disabled]{opacity:.45;cursor:default}
+.sos{background:transparent;color:var(--ink);border:2px solid var(--ink);font-size:15px;min-height:52px;line-height:1.25;padding:8px 20px}
+.sos[hidden]{display:none}
+.note.comfort::before{background:color-mix(in srgb,#7fb7a4 55%,transparent)}
+.hint{text-align:center;font-size:14px;color:var(--soft);min-height:22px;margin:0}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-size:14px;color:var(--soft);min-height:44px;display:flex;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";margin-left:auto}details[open] summary::after{content:"－"}
+.today{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.today li{font:500 21px/1.25 "Caveat",cursive;padding:10px 14px;background:var(--card);border-radius:6px}
+.today .t{display:block;font:400 12px "DM Sans",sans-serif;color:var(--soft);margin-bottom:2px}
+</style>
+<section class="actions">
+  <button class="btn" id="go">Ouvrir un petit mot</button>
+  <button class="btn sos" id="sos">Besoin d'un petit boost ?</button>
+  <p class="hint" id="hint"></p>
+  <details id="hist" hidden>
+    <summary>Les mots d'aujourd'hui</summary>
+    <ul class="today" id="today"></ul>
+  </details>
+</section>
+</div>
+
+<script>
+{
+const MAX = 5;
+const M = [
+"Je voulais juste te dire que t'es ma personne préférée. Voilà, tu peux reprendre ta journée.",
+"Petit rappel : t'es beaucoup plus jolie que tu ne le penses.",
+"J'ai pas besoin d'une raison pour t'écrire. Mais si t'en veux une : t'es toi.",
+"Ton rire, c'est clairement mon son préféré.",
+"Je t'aime. Même quand tu me piques la couverture.",
+"Une journée normale devient une bonne journée dès que je te vois à la fin.",
+"T'es la seule personne avec qui ne rien faire ressemble à une bonne soirée.",
+"Je pense à toi plus souvent que tu ne le crois. Beaucoup plus.",
+"Merci d'être patiente avec moi. Je le remarque, même si je le dis pas assez.",
+"T'es mon endroit calme dans les journées chargées.",
+"Avec toi, les trucs simples deviennent beaux. Un café, une balade, un trajet en voiture.",
+"Je suis pas toujours doué avec les mots, alors je te l'écris : je t'aime fort.",
+"Je t'ai choisie, et je te rechoisirais sans hésiter.",
+"Avec toi, même les jours nuls ont un bon moment dedans.",
+"T'es drôle, intelligente, belle, et un peu têtue. Le combo parfait.",
+"J'ai hâte de te voir. Peu importe quand tu lis ça, c'est vrai.",
+"T'es la première personne à qui j'ai envie de raconter ma journée.",
+"Tu me rends meilleur. Je te le dis pas souvent, mais c'est vrai.",
+"Merci d'être là. Tout simplement.",
+"Je te fais confiance, et ça, c'est pas quelque chose que je donne facilement.",
+"Les moments avec toi, je les garde tous. Même les plus bêtes.",
+"Je te trouve belle le matin, le soir, fatiguée, en jogging. Tout le temps.",
+"Tu comptes énormément pour moi. Je voulais que ce soit écrit quelque part.",
+"Un jour on sera vieux et tu me piqueras encore la couverture. J'ai hâte.",
+"T'es ma bonne nouvelle de la journée.",
+"T'es belle quand tu te concentres. Bon, maintenant tu le sais.",
+"On forme une bonne équipe, toi et moi.",
+"Avec toi je me sens chez moi, peu importe où on est.",
+"Si tu savais à quel point je suis content que tu sois dans ma vie.",
+"Prends soin de toi aujourd'hui. C'est important pour moi.",
+"Ça fait du bien de savoir que t'existes. Vraiment.",
+"Je t'aime un peu plus qu'hier, et sûrement moins que demain.",
+"T'es la seule personne qui arrive à me faire lâcher mon PC. C'est te dire.",
+"Je t'ai dans la tête depuis ce matin. Je m'en plains pas.",
+"Tu es la meilleure chose qui me soit arrivée. Je le pense sincèrement.",
+"J'aime la personne que tu es, et celle que tu deviens.",
+"T'as une façon de voir les choses que j'aime vraiment.",
+"Ce mot sert à rien d'autre qu'à te faire sourire. Ça a marché ?",
+"J'aime bien la version de moi qui est avec toi.",
+"Tu me manques. Même si on s'est vus récemment, ça compte pas.",
+"T'as ce truc dans le regard qui me calme direct.",
+"J'aime nos discussions qui partent de rien et finissent à 2h du mat.",
+"Quand t'es là, j'ai moins besoin de faire semblant que tout va bien. Merci pour ça.",
+"J'aime ta façon de parler aux gens. T'es douce sans être naïve.",
+"T'as aucune idée de combien de fois je pense à toi dans une journée.",
+"Je suis bien avec toi. C'est simple, mais c'est rare.",
+"Tu fais partie de mes plus belles décisions.",
+"Je t'aime pour plein de raisons, et la liste s'allonge.",
+"T'es la personne avec qui j'ai envie de partager les bonnes nouvelles en premier.",
+"J'aime quand tu me racontes ta journée, même les détails.",
+"T'es pas juste ma copine, t'es ma meilleure amie aussi.",
+"Je me sens chanceux. Vraiment.",
+"Merci de me supporter quand je suis dans ma bulle.",
+"T'es la raison de pas mal de mes sourires random.",
+"J'aime ton odeur. Voilà, c'est dit.",
+"T'es belle, et je dis pas ça pour te faire plaisir. Enfin si, un peu, mais c'est vrai.",
+"J'aime comment tu t'énerves pour des trucs injustes. Ça montre qui tu es.",
+"Avec toi, le temps passe trop vite.",
+"J'aime qu'on puisse rester en silence sans que ce soit gênant.",
+"Tu me fais rire comme personne.",
+"Je pense à notre prochain moment ensemble. J'ai déjà hâte.",
+"Tu rends ma vie plus légère.",
+"Je t'aime. Pas de raison particulière aujourd'hui, juste comme ça.",
+"J'aime te voir heureuse. C'est un peu mon objectif principal.",
+"T'es ma personne. Celle à qui je pense quand il se passe un truc.",
+"T'as une gentillesse que j'admire, même avec les gens qui le méritent pas.",
+"J'aime les petites habitudes qu'on a créées ensemble.",
+"Merci d'avoir pris le risque de m'aimer.",
+"Je suis content de t'avoir rencontrée. Chaque jour un peu plus.",
+"J'aime ta façon de rire quand t'essaies de pas rire.",
+"Je te vois. Pas juste ce que tu montres, tout.",
+"T'es la personne que j'ai envie de rendre fière.",
+"Je me rappelle encore de nos débuts. Et je suis encore plus attaché qu'à l'époque.",
+"J'aime quand tu me prends la main sans réfléchir.",
+"T'es là pour moi sans que j'aie besoin de demander. Je l'oublie pas.",
+"J'aime tout ce qui fait que t'es toi. Même tes petits défauts.",
+"T'es mon point de repère.",
+"Avec toi, j'ai jamais l'impression de devoir jouer un rôle.",
+"J'aime ta voix au téléphone le soir.",
+"Je t'aime calmement, mais très fort.",
+"T'as rendu ma vie plus belle sans faire de bruit.",
+"Je pense à toi en conduisant, en mangeant, en bossant. Bref, tout le temps.",
+"Tu me donnes envie de construire des trucs pour nous deux.",
+"J'aime qu'on se comprenne parfois sans parler.",
+"Ton bonheur compte autant que le mien. Parfois plus.",
+"J'aime tes messages au milieu de la journée. Ils changent tout.",
+"Tu sais rendre les gens à l'aise. C'est un vrai don.",
+"J'aime quand tu t'endors avant la fin du film.",
+"Merci pour tous les efforts que tu fais pour nous.",
+"T'es tellement plus que ce que tu penses de toi.",
+"Je t'aime dans les bons moments, et je serai là dans les moins bons.",
+"Tu es belle. Point.",
+"J'aime te découvrir encore, même après tout ce temps.",
+"Il y a des gens qui rendent la vie plus douce. T'es en haut de la liste.",
+"Je souris tout seul en pensant à toi. Les gens autour se posent des questions.",
+"Tu as une place que personne d'autre peut prendre.",
+"Merci de croire en moi. Ça m'aide plus que tu ne le penses.",
+"T'as le don de me calmer quand je pars en vrille.",
+"J'aime nos fous rires pour rien.",
+"J'aime la façon dont tu prends soin des gens que tu aimes.",
+"Tu es la personne que je veux à côté de moi, peu importe ce qui arrive.",
+"On a nos moments, mais je changerais rien.",
+"Je t'aime aujourd'hui, et ce sera pareil demain.",
+"J'aime quand tu me regardes comme si j'avais dit un truc intelligent. Même quand c'est pas le cas.",
+"J'aime ta façon d'être toi, sans filtre, avec moi.",
+"Avec toi, je me sens compris.",
+"T'es ma personne préférée pour ne rien faire.",
+"Tu rends les dimanches meilleurs.",
+"T'es dans mes projets. Dans tous.",
+"Je t'aime plus que mes jeux vidéo. Et ça, c'est un aveu.",
+"J'aime nos plans à deux, même quand c'est juste des pâtes et une série.",
+"Ce que j'ai avec toi, je le prends pas pour acquis.",
+"T'as un truc spécial. Je saurais pas l'expliquer, mais je le sens à chaque fois.",
+"J'aime ta façon de me remettre à ma place quand j'abuse. Tu as souvent raison.",
+"Je t'écris ça pour que tu saches qu'à cet instant, quelqu'un pense à toi.",
+"J'aime qu'on grandisse ensemble.",
+"Tu fais partie de mes bonnes habitudes.",
+"J'aime ta franchise. Avec toi je sais toujours où j'en suis.",
+"Merci de me faire confiance. Je ferai tout pour la mériter.",
+"J'aime bien quand tu fais ta tête de quelqu'un qui boude. Tu tiens jamais longtemps.",
+"T'es belle même quand tu crois que non.",
+"Si je devais refaire tout le chemin pour te rencontrer, je le referais.",
+"J'aime qu'on se raconte tout.",
+"T'es l'une des rares personnes avec qui je baisse ma garde.",
+"Avec toi, je me projette. Et ça me fait pas peur.",
+"J'aime te regarder quand tu fais quelque chose que t'aimes.",
+"T'as un cœur en or et ça se voit dans tout ce que tu fais.",
+"J'aime nos conversations sérieuses autant que nos conversations nulles.",
+"Tu me rends heureux sans même essayer.",
+"J'aime quand tu poses ta tête sur mon épaule.",
+"T'es la personne avec qui j'ai envie de vieillir.",
+"Je t'aime pour ce que tu es, pas pour ce que tu fais pour moi.",
+"Merci pour ta douceur. Elle me fait du bien.",
+"J'aime qu'avec toi, je peux être moi, même dans mes délires.",
+"T'es mon calme, même quand je suis le bazar.",
+"Une journée avec toi passe toujours trop vite.",
+"J'aime ta façon de voir le bon dans les gens.",
+"J'aime même nos petites disputes, parce qu'on finit toujours par se retrouver.",
+"Je suis fier qu'on soit nous.",
+"Tu rends tout plus facile. Même les trucs relous.",
+"T'es ma plus belle habitude.",
+"J'aime te faire rire. C'est mon passe-temps préféré.",
+"Je t'aime, et je trouve que je te le dis pas encore assez.",
+"J'aime notre histoire. Et j'ai envie de lire la suite.",
+"T'es la personne que je cherche du regard dans une pièce.",
+"Avec toi, j'ai l'impression d'avoir trouvé ma place.",
+"Merci d'être exactement toi.",
+"Tu es importante pour moi. Pas un peu. Beaucoup.",
+"J'aime ta façon de m'écouter, vraiment, sans juste attendre ton tour.",
+"J'aime comment tu rends nos journées ordinaires un peu spéciales.",
+"T'as ce sourire qui me désarme à chaque fois.",
+"Je t'aime. C'est tout, c'est déjà beaucoup."
+];
+
+const C = [
+"Je suis fier de toi. Vraiment. Je le dis pas assez, mais je le pense tout le temps.",
+"Je t'admire beaucoup. Ta façon de gérer les choses, ta force, ta douceur. Tout.",
+"T'es une des personnes les plus fortes que je connaisse, même les jours où tu te sens pas forte.",
+"Ce que j'admire le plus chez toi ? Tu continues, même quand c'est dur. C'est rare.",
+"T'es intelligente, belle, drôle et généreuse. Et je pèse chaque mot.",
+"Je te regarde avancer dans ta vie et je me dis que j'ai de la chance d'être à côté.",
+"Tu fais déjà énormément. Et tu le fais bien. Laisse personne te faire croire le contraire.",
+"T'as un cœur immense. C'est une des premières choses que j'ai aimées chez toi.",
+"Ce que tu vis en ce moment ne te définit pas. Ce qui te définit, c'est comment tu te relèves. Et tu te relèves toujours.",
+"T'es plus capable que tu ne le crois. Moi je le vois, même quand toi tu doutes.",
+"Je suis fier de la femme que tu es. Pas de ce que tu fais, de qui tu es.",
+"T'as le droit d'être fatiguée. Ça enlève rien à tout ce que t'as accompli.",
+"Tu es belle. Pas seulement de l'extérieur, mais dans ta façon de traiter les gens.",
+"Je t'admire pour ta patience, ta gentillesse et ton courage. Tu m'inspires, sérieusement.",
+"Si tu pouvais te voir comme je te vois, tu serais beaucoup plus douce avec toi-même.",
+"T'as déjà traversé des moments difficiles et t'en es toujours sortie. Celui-là fera pas exception.",
+"Tu mérites tout ce qu'il y a de meilleur. Et je compte bien faire ma part.",
+"T'as une force tranquille que beaucoup de gens n'ont pas. Je la remarque tous les jours.",
+"Ton avis compte, tes émotions comptent, tu comptes. Énormément.",
+"Je suis tellement fier d'être avec toi. Tu rends ma vie meilleure, et pas qu'un peu.",
+"T'as rien à prouver à personne. T'es déjà largement à la hauteur.",
+"Ce que tu construis, petit à petit, c'est impressionnant. Prends deux secondes pour le reconnaître.",
+"T'es le genre de personne qui rend les autres meilleurs autour d'elle. Moi le premier.",
+"Je crois en toi. Complètement. Même les jours où toi t'y crois moins.",
+"Ta sensibilité, c'est pas une faiblesse. C'est ce qui fait de toi une personne en or.",
+"T'es exactement la personne que j'ai envie d'avoir à mes côtés. Aujourd'hui et pour la suite.",
+"T'avances à ton rythme, et ton rythme est très bien. Il y a pas de course.",
+"Je suis fier de toi pour toutes les petites victoires que personne ne voit. Moi je les vois.",
+"Ton sourire, ton regard, ta voix. T'as aucune idée de l'effet que tu me fais.",
+"T'es une femme incroyable. Je te le dirai autant de fois qu'il faudra pour que tu le croies.",
+"Les jours difficiles passent. Ce qui reste, c'est toi : forte, belle et aimée.",
+"Je t'aime, je t'admire et je suis fier de toi. Les trois en même temps, tout le temps.",
+"T'as le droit de pas aller bien. Ça change rien à ce que je pense de toi.",
+"Je suis là. Aujourd'hui, demain, et les jours où ça va pas.",
+"Tu gères beaucoup plus de choses que les gens ne le voient. Moi je le vois.",
+"Ton courage, il se voit pas toujours, mais il est là. Tous les jours.",
+"Je suis impressionné par ta façon de rester toi-même, peu importe la situation.",
+"T'as une force mentale que j'aimerais avoir.",
+"Tu doutes de toi parfois. Moi jamais.",
+"Je te trouve admirable. Le mot est fort, mais il est juste.",
+"T'as pas besoin d'être parfaite pour être incroyable.",
+"Tes efforts comptent, même quand les résultats prennent du temps.",
+"Tu es en train de devenir quelqu'un d'encore plus solide. Je le vois.",
+"Fais-toi confiance. T'as déjà prouvé que t'en étais capable.",
+"T'es beaucoup plus forte que la journée que tu viens de passer.",
+"Je suis fier de tout le chemin que t'as fait.",
+"T'as une façon de te battre pour ce qui compte qui m'impressionne.",
+"Ce que tu ressens est légitime. Et ce que tu vaux est immense.",
+"Je connais peu de gens aussi sincères que toi.",
+"Quand je parle de toi aux autres, je peux pas m'empêcher d'être fier.",
+"T'as une intelligence que tu sous-estimes complètement.",
+"Tu mérites qu'on te dise plus souvent à quel point t'es géniale. Alors je commence.",
+"Ta gentillesse, c'est une force. Pas une faiblesse.",
+"Tu fais de ton mieux, et ton mieux est franchement très bien.",
+"Je suis admiratif de ta façon de prendre soin des autres.",
+"Ce que tu donnes aux gens autour de toi, ça vaut de l'or.",
+"T'as le droit de prendre du temps pour toi. Tu le mérites largement.",
+"Je crois en tes projets autant que toi. Peut-être même plus.",
+"Tu vas y arriver. Je le dis pas pour te rassurer, je le dis parce que je te connais.",
+"T'as une détermination que j'admire beaucoup.",
+"Personne ne fait les choses comme toi. Et c'est tant mieux.",
+"Tu es une source d'inspiration pour moi, même si tu le sais pas.",
+"T'as une belle âme. Ça se voit dans tes yeux.",
+"Tu peux être fière de toi aujourd'hui. Moi je le suis.",
+"Tu es à ta place. Ne laisse personne te faire douter de ça.",
+"Tes qualités, je pourrais en faire une liste. Elle serait longue.",
+"Tu ne te rends pas compte de la lumière que t'apportes aux gens.",
+"T'as cette capacité à toujours trouver une solution. C'est fort.",
+"Je suis fier de ta façon d'affronter les choses, même quand t'as peur.",
+"Le fait que tu continues malgré la fatigue, ça dit tout de toi.",
+"T'as un charme naturel qui marque les gens.",
+"Tu es quelqu'un de bien. Profondément.",
+"Tu ne lâches rien, et c'est une des choses que j'aime le plus chez toi.",
+"Je t'ai vue surmonter des trucs difficiles. Je sais de quoi t'es capable.",
+"Tu as de la valeur, et ça dépend pas d'une note, d'un avis ou d'une journée.",
+"T'es belle de l'intérieur comme de l'extérieur. Rare combo.",
+"T'as le droit de te féliciter. Vas-y, je t'attends.",
+"Tes doutes sont normaux, mais ils disent pas la vérité sur toi.",
+"T'es une personne précieuse. Pour moi et pour plein d'autres.",
+"Je respecte énormément la personne que tu es.",
+"Tu as une maturité qui m'impressionne souvent.",
+"T'as un grand cœur et une tête solide. Le meilleur des deux mondes.",
+"Quand je pense à toi, je pense à quelqu'un de fort et de doux à la fois.",
+"Je suis fier de ta façon de défendre ce en quoi tu crois.",
+"Tu mérites d'être fière de toi plus souvent.",
+"T'as une manière de rendre les choses meilleures autour de toi.",
+"Tu as énormément de qualités, et tu les vois pas toutes. Moi si.",
+"Chaque fois que tu doutes, rappelle-toi tout ce que t'as déjà réussi.",
+"Je suis fier d'être celui que t'as choisi.",
+"Tu as une élégance naturelle, dans ta façon d'être et de parler.",
+"Je t'admire pour ta capacité à pardonner.",
+"Tu fais preuve d'un courage que peu de gens ont.",
+"Tu es exactement là où tu dois être, et tu avances bien.",
+"Je trouve que t'as un style à toi, et j'adore.",
+"Tu as le droit de briller. Fais-le sans t'excuser.",
+"T'as un vrai talent pour rendre les gens heureux.",
+"Ton avenir est entre de bonnes mains : les tiennes.",
+"J'aime ta façon de toujours vouloir t'améliorer. C'est inspirant.",
+"Tu as une belle façon de voir le monde. Garde-la.",
+"Même tes jours difficiles, tu les traverses avec classe.",
+"Tu peux tout faire. Peut-être pas tout en même temps, mais tout.",
+"T'es une personne rare. Je le sais, j'en ai pas croisé d'autre comme toi.",
+"Merci d'être aussi forte. Mais t'as aussi le droit de te reposer sur moi.",
+"Ce que tu accomplis, tu le fais avec ton cœur. Ça se voit.",
+"Je suis fier de toi pour aujourd'hui. Peu importe comment ça s'est passé.",
+"Ta façon d'être honnête, même quand c'est dur, je la respecte énormément.",
+"Tu inspires confiance. Les gens se sentent bien avec toi.",
+"Tu mérites quelqu'un qui te rappelle à quel point t'es géniale. Je m'en occupe.",
+"T'es pas en retard sur ta vie. T'es pile à ton rythme.",
+"J'admire ta façon de rester positive, même quand c'est compliqué.",
+"T'as tout ce qu'il faut pour réussir ce que tu veux.",
+"Tu es belle quand tu souris, et encore plus quand t'es fière de toi.",
+"T'as une force que tu montres pas souvent. Mais moi je la connais.",
+"Tes efforts d'aujourd'hui, c'est ta réussite de demain.",
+"Tu fais partie des gens qui rendent ce monde un peu meilleur.",
+"Je suis fier de toi pour ce que tu fais, et encore plus pour ce que t'es.",
+"T'as une générosité qui me touche beaucoup.",
+"Tu t'en sors beaucoup mieux que ce que tu crois.",
+"Je te fais une confiance totale. Et ça, ça dit beaucoup de toi.",
+"T'es une femme forte. Ne l'oublie jamais.",
+"Tu as une sagesse que t'as pas besoin de prouver.",
+"Personne ne peut faire ce que tu fais de la manière dont tu le fais.",
+"Les gens ont de la chance de t'avoir autour d'eux. Moi le premier.",
+"Quand tu crois en toi, t'es inarrêtable. Et je crois en toi.",
+"Tu mérites du repos, de la douceur et des gens qui t'apprécient vraiment.",
+"T'as une beauté naturelle que tu sous-estimes.",
+"J'admire ta façon de toujours trouver le positif chez les autres.",
+"Tu sais ce que tu veux, et ça c'est très attirant.",
+"Tu es plus résiliente que tu ne le penses.",
+"Je suis fier qu'on avance ensemble, et fier de ta façon d'avancer.",
+"Ce que tu traverses te rendra encore plus forte. Et t'étais déjà forte.",
+"T'es une personne entière. C'est rare, et c'est beau.",
+"Ta présence change l'ambiance d'une pièce. Dans le bon sens.",
+"Je t'admire pour ta façon de rester digne dans les moments durs.",
+"Tu as un vrai bon fond. Ça se voit tout de suite.",
+"J'ai confiance en tes choix. T'as souvent raison.",
+"Ta façon de t'investir dans ce que tu fais, c'est impressionnant.",
+"T'as le droit de dire non, de souffler, de prendre ton temps. Tu restes géniale.",
+"Tu as tellement à offrir. J'ai hâte de voir tout ce que tu vas faire.",
+"Je suis fier de toi. Je sais que je me répète, mais c'est fait exprès.",
+"T'es la preuve qu'on peut être douce et forte en même temps.",
+"Ce que tu penses de toi les mauvais jours, c'est pas la vérité. La vérité, c'est que t'es incroyable.",
+"Tu illumines mes journées, même les plus grises.",
+"J'admire ta capacité à te relever. À chaque fois.",
+"T'es quelqu'un qu'on a envie de garder près de soi.",
+"Tu es précieuse. Prends soin de toi comme tu prends soin des autres.",
+"Tu peux être fière de la personne que t'es devenue.",
+"Je suis fier de toi, aujourd'hui comme tous les autres jours."
+];
+const POOLS = {m:M, c:C};
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const now = new Date();
+const today = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+$('date').textContent = now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+
+let st = {day:today,picks:[],used:[]};
+try { const s = JSON.parse(localStorage.getItem('petitsmots-v2')||'null'); if (s) st = s; } catch(e){}
+if (st.day !== today) { st.day = today; st.picks = []; }
+st.used = (st.used||[]).filter(i => i < M.length);
+st.usedC = (st.usedC||[]).filter(i => i < C.length);
+st.picks = st.picks.map(p => ({k:p.k||'m', i:p.i, t:p.t}));
+const save = () => { try { localStorage.setItem('petitsmots-v2', JSON.stringify(st)); } catch(e){} };
+save();
+
+const heart = on => `<svg viewBox="0 0 24 24" class="${on?'on':'off'}" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.7a4.3 4.3 0 0 1 7.5 2.6c0 5.6-7.5 10.2-7.5 10.2z" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+
+function untilMidnight(){
+  const d = new Date(); const m = new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
+  const mins = Math.ceil((m-d)/60000); const h = Math.floor(mins/60), mn = mins%60;
+  return h ? `${h} h ${pad(mn)}` : `${mn} min`;
+}
+
+function render(){
+  const left = MAX - st.picks.length;
+  $('hearts').innerHTML = Array.from({length:MAX},(_,i)=>heart(i<left)).join('');
+  $('hearts').setAttribute('aria-label', `${left} petit${left>1?'s':''} mot${left>1?'s':''} restant${left>1?'s':''} aujourd'hui`);
+  $('go').disabled = left <= 0;
+  $('sos').hidden = left <= 0;
+  $('go').textContent = left <= 0 ? 'C\'est tout pour aujourd\'hui' : (st.picks.length ? 'Un autre petit mot' : 'Ouvrir un petit mot');
+  $('hint').textContent = left <= 0 ? `Les prochains arrivent dans ${untilMidnight()}.` : `Encore ${left} aujourd'hui.`;
+  $('hist').hidden = st.picks.length < 2;
+  $('today').innerHTML = st.picks.slice().reverse().map(p => {
+    const li = document.createElement('li');
+    const t = document.createElement('span'); t.className='t'; t.textContent = p.t;
+    if (p.k==='c') t.textContent += ' · réconfort';
+    li.append(t, document.createTextNode(POOLS[p.k][p.i]||'')); return li.outerHTML;
+  }).join('');
+}
+
+function show(p, anim){
+  const n = $('note'); n.classList.remove('idle','open','comfort');
+  if (p.k==='c') n.classList.add('comfort');
+  $('msg').textContent = POOLS[p.k][p.i];
+  if (anim){ void n.offsetWidth; n.classList.add('open'); }
+}
+
+function draw(k){
+  if (st.picks.length >= MAX) return;
+  const arr = POOLS[k], key = k==='c' ? 'usedC' : 'used';
+  let pool = arr.map((_,i)=>i).filter(i => !st[key].includes(i));
+  if (!pool.length) { st[key] = []; pool = arr.map((_,i)=>i); }
+  const i = pool[Math.floor(Math.random()*pool.length)];
+  st[key].push(i);
+  const d = new Date();
+  const p = {k, i, t:`${pad(d.getHours())}h${pad(d.getMinutes())}`};
+  st.picks.push(p);
+  save(); show(p, true); render();
+  if (navigator.vibrate) try{navigator.vibrate(15)}catch(e){}
+}
+$('go').addEventListener('click', () => draw('m'));
+$('sos').addEventListener('click', () => draw('c'));
+
+if (st.picks.length) show(st.picks[st.picks.length-1], false);
+render();
+setInterval(() => {
+  const d = new Date(); const k = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  if (k !== st.day) { st.day = k; st.picks = []; save(); }
+  render();
+}, 60000);
+}
+</script>
+</body>
+</html>
